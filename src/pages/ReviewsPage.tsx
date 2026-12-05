@@ -6,7 +6,7 @@ import ReviewListSkeleton from '../components/ReviewListSkeleton.tsx'
 import ReviewRow from '../components/ReviewRow.tsx'
 
 export default function ReviewsPage() {
-  const { data, error, isPending, isFetching, refetch } = useQuery({ queryKey: ['reviews'], queryFn: listReviews })
+  const { data, error, isPending, refetch } = useQuery({ queryKey: ['reviews'], queryFn: listReviews })
 
   return (
     <>
@@ -21,7 +21,7 @@ export default function ReviewsPage() {
       {isPending ? (
         <ReviewListSkeleton />
       ) : error ? (
-        <ErrorState title="Could not load reviews" error={error} onRetry={() => refetch()} retrying={isFetching} />
+        <ErrorState title="Could not load reviews" error={error} onRetry={() => refetch()} />
       ) : data.length === 0 ? (
         <EmptyState
           title="No reviews yet"
