@@ -34,15 +34,28 @@ Then open the URL that Vite prints, usually <http://localhost:5173>.
 | `npm run typecheck` | Runs the TypeScript compiler without output  |
 | `npm run lint`      | Lints the code with oxlint                   |
 
+## Pages
+
+| Route                                   | Shows                                              |
+| --------------------------------------- | -------------------------------------------------- |
+| `/`                                     | All reviews                                        |
+| `/reviews/:reviewId`                    | One review: its summary and findings               |
+| `/reviews/:reviewId/findings/:findingId`| One finding: its explanation and the cited code    |
+
+Every page has breadcrumbs (Reviews / PR title / Finding) so you can go back.
+
 ## See every state
 
 Add a `mock` query parameter to any page URL to force a state:
 
-| URL                | Result                                                 |
-| ------------------ | ------------------------------------------------------ |
-| `/`                | Normal data, after a short loading skeleton            |
-| `/?mock=empty`     | The empty state                                        |
-| `/?mock=error`     | The error state with a **Try again** button            |
+| URL                              | Result                                       |
+| -------------------------------- | -------------------------------------------- |
+| `/`                              | Normal data, after a short loading skeleton  |
+| `/?mock=empty`                   | The empty state                              |
+| `/?mock=error`                   | The error state with a **Try again** button  |
+| `/reviews/rv-1042?mock=empty`    | A review with no findings                    |
+| `/reviews/rv-1042?mock=error`    | The error state on the review page           |
+| `/reviews/unknown`               | The "Review not found" state                 |
 
 Remove the parameter and reload to go back to normal data.
 

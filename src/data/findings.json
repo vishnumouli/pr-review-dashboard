@@ -1,0 +1,155 @@
+[
+  {
+    "id": "f-1",
+    "reviewId": "rv-1048",
+    "severity": "high",
+    "title": "Database connections run out before all tasks become healthy",
+    "summary": "12 tasks need 240 connections. The production database allows 197.",
+    "explanation": "Each task opens a pool of 20 database connections before it passes its health check. With 12 tasks the service needs 240 connections, but the production database allows 200 and reserves 3 for administrators. The extra tasks fail their health checks and the deployment stalls. Reduce the task count or the pool size, or add a connection pooler.",
+    "file": "infra/ecs/api.tf",
+    "startLine": 16,
+    "highlight": [19, 19],
+    "code": [
+      "",
+      "resource \"aws_ecs_service\" \"api\" {",
+      "  name            = \"api\"",
+      "  desired_count   = 12",
+      "  cluster         = aws_ecs_cluster.main.id",
+      "  task_definition = aws_ecs_task_definition.api.arn",
+      "}"
+    ]
+  },
+  {
+    "id": "f-2",
+    "reviewId": "rv-1048",
+    "severity": "medium",
+    "title": "Autoscaling caps the service below the new task count",
+    "summary": "The scaling target allows at most 8 tasks, so the service scales back down.",
+    "explanation": "The autoscaling target for the API service sets a maximum of 8 tasks. After the deploy, the scaling policy brings the service back inside its limits, so the new count of 12 does not hold. Raise max_capacity together with desired_count, or remove desired_count and let autoscaling own it.",
+    "file": "infra/ecs/autoscaling.tf",
+    "startLine": 1,
+    "highlight": [4, 4],
+    "code": [
+      "resource \"aws_appautoscaling_target\" \"api\" {",
+      "  service_namespace  = \"ecs\"",
+      "  min_capacity       = 4",
+      "  max_capacity       = 8",
+      "  resource_id        = \"service/main/api\"",
+      "  scalable_dimension = \"ecs:service:DesiredCount\"",
+      "}"
+    ]
+  },
+  {
+    "id": "f-3",
+    "reviewId": "rv-1046",
+    "severity": "high",
+    "title": "The API loses access to its startup configuration",
+    "summary": "The new permission allows versioned reads only. The API reads without a version ID.",
+    "explanation": "The startup code in src/config.ts calls GetObject on app-config/prod.json without a version ID. The replacement action, s3:GetObjectVersion, only allows reads that name a version, so the request is denied and the API exits before it starts the server. No other policy on the role grants s3:GetObject on this object. Keep s3:GetObject scoped to app-config/prod.json.",
+    "file": "infra/iam/api.tf",
+    "startLine": 20,
+    "highlight": [24, 24],
+    "code": [
+      "data \"aws_iam_policy_document\" \"api_config\" {",
+      "  statement {",
+      "    effect    = \"Allow\"",
+      "    resources = [\"arn:aws:s3:::app-config/prod.json\"]",
+      "    actions   = [\"s3:GetObjectVersion\"]",
+      "  }",
+      "}"
+    ]
+  },
+  {
+    "id": "f-4",
+    "reviewId": "rv-1044",
+    "severity": "high",
+    "title": "The running API still queries the old column",
+    "summary": "Migrations run before the rollout, and the deployed release selects orders.status.",
+    "explanation": "The deploy pipeline runs migrations before it replaces API tasks. The release that is running selects orders.status in src/orders.ts, so every order request fails with a missing-column error until the new tasks are healthy. Use an additive migration first: add and backfill state, deploy code that reads both, then drop status after the old release is gone.",
+    "file": "migrations/018_order_status.sql",
+    "startLine": 1,
+    "highlight": [3, 3],
+    "code": [
+      "-- 018: rename order status to state",
+      "",
+      "ALTER TABLE orders RENAME COLUMN status TO state;"
+    ]
+  },
+  {
+    "id": "f-5",
+    "reviewId": "rv-1042",
+    "severity": "high",
+    "title": "New API connections cannot reach the database",
+    "summary": "This removes the only ingress rule that lets API tasks connect on port 5432.",
+    "explanation": "The rule replaces the API security group with the worker group as the allowed source. API tasks still open PostgreSQL connections at startup and whenever the pool reconnects, and no other rule allows them on TCP 5432. New connections time out as soon as the rule changes. Keep the API group in the allowed sources and add the worker group next to it.",
+    "file": "infra/network/database.tf",
+    "startLine": 26,
+    "highlight": [31, 31],
+    "code": [
+      "resource \"aws_security_group_rule\" \"db_ingress\" {",
+      "  type              = \"ingress\"",
+      "  security_group_id = aws_security_group.db.id",
+      "  from_port         = 5432",
+      "  to_port           = 5432",
+      "  source_security_group_id = aws_security_group.worker.id",
+      "}"
+    ]
+  },
+  {
+    "id": "f-6",
+    "reviewId": "rv-1042",
+    "severity": "medium",
+    "title": "The worker group allows all outbound traffic",
+    "summary": "Egress is open to every address on every port.",
+    "explanation": "The new worker security group allows egress to 0.0.0.0/0 on all ports. The worker only needs the database on 5432 and the queue endpoint on 443. Limit egress to those destinations so a compromised worker cannot reach other hosts.",
+    "file": "infra/network/worker.tf",
+    "startLine": 8,
+    "highlight": [13, 13],
+    "code": [
+      "",
+      "  egress {",
+      "    from_port   = 0",
+      "    to_port     = 0",
+      "    protocol    = \"-1\"",
+      "    cidr_blocks = [\"0.0.0.0/0\"]",
+      "  }"
+    ]
+  },
+  {
+    "id": "f-7",
+    "reviewId": "rv-1042",
+    "severity": "low",
+    "title": "The ingress rule has no description",
+    "summary": "A description helps the next person see why port 5432 is open.",
+    "explanation": "Security group rules without a description are hard to audit. Add a description such as \"PostgreSQL from worker tasks\" so the purpose of the rule is visible in the console and in plan output.",
+    "file": "infra/network/database.tf",
+    "startLine": 26,
+    "highlight": [26, 26],
+    "code": [
+      "resource \"aws_security_group_rule\" \"db_ingress\" {",
+      "  type              = \"ingress\""
+    ]
+  },
+  {
+    "id": "f-8",
+    "reviewId": "rv-1041",
+    "severity": "medium",
+    "title": "Cached sessions stay valid after sign-out",
+    "summary": "Each server keeps a session for five minutes, even after the user signs out.",
+    "explanation": "The cache is a Map in each server process with a five minute TTL. Sign-out deletes the session from the store, but other servers still hold it in memory and accept it until the entry expires. Clear the entry on sign-out across all servers, for example with a shared cache, or check a revocation list before you return a cached session.",
+    "file": "src/middleware/session.ts",
+    "startLine": 12,
+    "highlight": [15, 16],
+    "code": [
+      "export async function loadSession(req: Request): Promise<Session | null> {",
+      "  const token = req.headers.get('authorization')?.replace('Bearer ', '')",
+      "  if (!token) return null",
+      "  const cached = cache.get(token)",
+      "  if (cached && cached.expiresAt > Date.now()) return cached.session // skips the store, so revoked sessions are still returned here",
+      "  const session = await store.find(token)",
+      "  if (session) cache.set(token, { session, expiresAt: Date.now() + 5 * 60_000 })",
+      "  return session",
+      "}"
+    ]
+  }
+]
