@@ -1,0 +1,74 @@
+[
+  {
+    "id": "rv-1048",
+    "number": 42,
+    "title": "Scale API to 12 tasks",
+    "repo": "acme/orders-infra",
+    "status": "reviewed",
+    "findingsCount": 2,
+    "updatedAt": "2026-12-05T16:20:00Z"
+  },
+  {
+    "id": "rv-1047",
+    "number": 318,
+    "title": "Add retry with backoff to the payment webhook handler",
+    "repo": "acme/billing-service",
+    "status": "in_progress",
+    "findingsCount": 0,
+    "updatedAt": "2026-12-05T15:52:00Z"
+  },
+  {
+    "id": "rv-1046",
+    "number": 43,
+    "title": "Restrict access to application config",
+    "repo": "acme/orders-infra",
+    "status": "reviewed",
+    "findingsCount": 1,
+    "updatedAt": "2026-12-05T13:05:00Z"
+  },
+  {
+    "id": "rv-1045",
+    "number": 1290,
+    "title": "Migrate the settings page, team invitations, notification preferences and billing contact form to the new form library",
+    "repo": "acme/web-console",
+    "status": "reviewed",
+    "findingsCount": 0,
+    "updatedAt": "2026-12-05T09:30:00Z"
+  },
+  {
+    "id": "rv-1044",
+    "number": 45,
+    "title": "Rename the order status column",
+    "repo": "acme/orders-api",
+    "status": "reviewed",
+    "findingsCount": 1,
+    "updatedAt": "2026-12-04T18:22:00Z"
+  },
+  {
+    "id": "rv-1043",
+    "number": 316,
+    "title": "Bump stripe-node to v19",
+    "repo": "acme/billing-service",
+    "status": "failed",
+    "findingsCount": 0,
+    "updatedAt": "2026-12-04T09:47:00Z"
+  },
+  {
+    "id": "rv-1042",
+    "number": 44,
+    "title": "Move database access to the worker group",
+    "repo": "acme/orders-infra",
+    "status": "reviewed",
+    "findingsCount": 3,
+    "updatedAt": "2026-12-03T14:10:00Z"
+  },
+  {
+    "id": "rv-1041",
+    "number": 1284,
+    "title": "Cache the session lookup in middleware",
+    "repo": "acme/web-console",
+    "status": "reviewed",
+    "findingsCount": 1,
+    "updatedAt": "2026-11-29T08:55:00Z"
+  }
+]
