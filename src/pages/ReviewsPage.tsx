@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { listReviews } from '../api/reviews.ts'
+import Breadcrumbs from '../components/Breadcrumbs.tsx'
 import EmptyState from '../components/EmptyState.tsx'
 import ErrorState from '../components/ErrorState.tsx'
 import ReviewListSkeleton from '../components/ReviewListSkeleton.tsx'
@@ -10,6 +11,7 @@ export default function ReviewsPage() {
 
   return (
     <>
+      <Breadcrumbs items={[{ label: 'Reviews' }]} />
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Reviews</h1>
@@ -28,7 +30,7 @@ export default function ReviewsPage() {
           description="Reviews appear here after a pull request is opened in a connected repository."
         />
       ) : (
-        <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
           {data.map((review) => (
             <ReviewRow key={review.id} review={review} />
           ))}

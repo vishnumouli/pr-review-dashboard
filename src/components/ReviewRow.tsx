@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { formatDate, timeAgo } from '../lib/time.ts'
 import type { Review } from '../types'
 import StatusBadge from './StatusBadge.tsx'
@@ -10,10 +11,13 @@ function findingsLabel({ status, findingsCount }: Review) {
 
 export default function ReviewRow({ review }: { review: Review }) {
   return (
-    <li className="grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_7rem_6.5rem_6.5rem] sm:items-center">
+    <li className="relative grid gap-x-6 gap-y-2 px-5 py-4 hover:bg-canvas has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent sm:grid-cols-[minmax(0,1fr)_7rem_6.5rem_6.5rem] sm:items-center">
       <div className="min-w-0">
         <p className="truncate font-medium" title={review.title}>
-          {review.title} <span className="font-normal text-muted">#{review.number}</span>
+          <Link to={`/reviews/${review.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+            {review.title}
+          </Link>{' '}
+          <span className="font-normal text-muted">#{review.number}</span>
         </p>
         <p className="mt-0.5 truncate font-mono text-[13px] text-muted">{review.repo}</p>
       </div>

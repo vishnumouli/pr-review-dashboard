@@ -5,7 +5,7 @@
     "title": "Scale API to 12 tasks",
     "repo": "acme/orders-infra",
     "status": "reviewed",
-    "findingsCount": 2,
+    "summary": "Raises the API service from 4 to 12 tasks. The change is one line, but the new task count needs more database connections than production allows, and autoscaling would undo it.",
     "updatedAt": "2026-12-05T16:20:00Z"
   },
   {
@@ -14,7 +14,7 @@
     "title": "Add retry with backoff to the payment webhook handler",
     "repo": "acme/billing-service",
     "status": "in_progress",
-    "findingsCount": 0,
+    "summary": "Wraps the webhook handler in a retry loop with exponential backoff. The review is still running.",
     "updatedAt": "2026-12-05T15:52:00Z"
   },
   {
@@ -23,7 +23,7 @@
     "title": "Restrict access to application config",
     "repo": "acme/orders-infra",
     "status": "reviewed",
-    "findingsCount": 1,
+    "summary": "Narrows the API role from s3:GetObject to s3:GetObjectVersion. The running code reads its config without a version ID, so the API cannot start.",
     "updatedAt": "2026-12-05T13:05:00Z"
   },
   {
@@ -32,7 +32,7 @@
     "title": "Migrate the settings page, team invitations, notification preferences and billing contact form to the new form library",
     "repo": "acme/web-console",
     "status": "reviewed",
-    "findingsCount": 0,
+    "summary": "Moves four forms to the new form library. Validation rules and submit handlers are unchanged, and the review found nothing to flag.",
     "updatedAt": "2026-12-05T09:30:00Z"
   },
   {
@@ -41,7 +41,7 @@
     "title": "Rename the order status column",
     "repo": "acme/orders-api",
     "status": "reviewed",
-    "findingsCount": 1,
+    "summary": "Renames orders.status to orders.state in one migration. The release that is running still reads the old column.",
     "updatedAt": "2026-12-04T18:22:00Z"
   },
   {
@@ -50,7 +50,7 @@
     "title": "Bump stripe-node to v19",
     "repo": "acme/billing-service",
     "status": "failed",
-    "findingsCount": 0,
+    "summary": "The review could not finish because the lockfile in this pull request does not install. Push a fixed lockfile to run it again.",
     "updatedAt": "2026-12-04T09:47:00Z"
   },
   {
@@ -59,7 +59,7 @@
     "title": "Move database access to the worker group",
     "repo": "acme/orders-infra",
     "status": "reviewed",
-    "findingsCount": 3,
+    "summary": "Replaces the API security group with the worker group in the database ingress rule. The worker gains access, but the API loses its only path to the database.",
     "updatedAt": "2026-12-03T14:10:00Z"
   },
   {
@@ -68,7 +68,7 @@
     "title": "Cache the session lookup in middleware",
     "repo": "acme/web-console",
     "status": "reviewed",
-    "findingsCount": 1,
+    "summary": "Adds an in-memory cache in front of the session store to cut a database call from every request. Signed-out sessions can stay valid for up to five minutes.",
     "updatedAt": "2026-11-29T08:55:00Z"
   }
 ]
